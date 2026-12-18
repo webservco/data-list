@@ -20,7 +20,7 @@
             "dealerdirect/phpcodesniffer-composer-installer": true
         }
     },
-    "description" : "A PHP component/library.",
+    "description" : "A PHP component/library. Defines fields, validates list state and pages ordered query results.",
     "homepage" : "https://webserv.co",
     "keywords" : [
         "component",
@@ -29,7 +29,8 @@
     "license" : "MIT",
     "name" : "webservco/data-list",
     "require": {
-        "php" : "^8.4"
+        "php" : "^8.4",
+        "webservco/data" : "^2"
     },
     "require-dev": {
         "pds/skeleton": "^1",
