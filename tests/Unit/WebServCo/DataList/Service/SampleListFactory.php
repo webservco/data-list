@@ -44,6 +44,23 @@ final class SampleListFactory
         return new ListState($definition);
     }
 
+    public function createConfigurableDefinition(): ListDefinition
+    {
+        $uses = [FieldUse::Select, FieldUse::Sort, FieldUse::Filter];
+
+        return new ListDefinition(
+            'id',
+            [
+                'id' => new Field(FieldType::Number, $uses),
+                'name' => new Field(FieldType::Text, $uses),
+                'notes' => new Field(FieldType::Text, [FieldUse::Select]),
+            ],
+            ['main' => []],
+            new ListPreferences(['id', 'name']),
+            [ListCapability::ChooseFields],
+        );
+    }
+
     public function createState(): ListState
     {
         $uses = [FieldUse::Select, FieldUse::Sort, FieldUse::Filter, FieldUse::Export];

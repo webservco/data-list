@@ -28,7 +28,9 @@ use WebServCo\DataList\Model\Enum\FieldType;
 use WebServCo\DataList\Model\Enum\FieldUse;
 use WebServCo\DataList\Model\Enum\ListCapability;
 use WebServCo\DataList\Model\Enum\SortDirection;
+use WebServCo\DataList\Service\ListPreferenceCodec;
 use WebServCo\DataList\Service\ListReader;
+use WebServCo\DataList\Service\ListSort;
 
 $definition = new ListDefinition(
     recordKey: 'id',
@@ -60,6 +62,29 @@ The result contains `records` and a `pager`. Use the pager's effective `page` wh
 - `ListState` adds the current page and a map of filters keyed by field. It checks preferences and filters against the definition and throws `InvalidArgumentException` for invalid combinations. Validate input types before building these objects. Rebuild saved state against the current definition.
 - `withFilters()` replaces the filters and starts at page one. Pass an empty array to clear them. `withPreferences()` resets the page when the size or sort changes. Changing fields or layout alone keeps the page. Each method returns a new state.
 - The query needs the selected fields, fields used to filter and sort, and the layout's extra fields. A null layout keeps the requirements of every layout available so the application can choose responsively.
+
+### Editing the sort order
+
+Use `WebServCo\DataList\Service\ListSort` with the current state. Each operation returns a new state. Create the next editor from that result.
+
+```php
+$sort = new ListSort($state);
+$state = $sort->primary('name');
+```
+
+`primary()` replaces the order with one ascending field, switching to descending when that field is already first and ascending. Use `add($key, $direction)`, `reverse($key)` or `remove($key)` to change individual priorities. `apply($sort)` replaces the whole map. An explicit record key moves to the end because it is unique. An empty map leaves the query’s default tie-breaker in effect.
+
+### Saving preferences
+
+`WebServCo\DataList\Service\ListPreferenceCodec` encodes selected fields, layout, page size and sort priorities as JSON. It leaves out the page and filters. Decode against the current definition before reusing saved preferences.
+
+```php
+$codec = new ListPreferenceCodec();
+$json = $codec->encode($state->preferences);
+$preferences = $codec->decode($json, $definition);
+```
+
+Malformed JSON raises `JsonException`. Invalid or outdated preferences raise `InvalidArgumentException`. The application decides which columns must stay visible and how to handle invalid data.
 
 ### Filters
 
